@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind : Deployment
+metadata:
+  name: nginx
+
+spec:
+  replicas: 2
+  selector:
+    matchLabels: 
+      app: nginx
+  template:
+    metadata:
+      labels: 
+        app: nginx
+    spec:
+      containers:
+        - name: nginx
+          image: docker.io/nginx/nginx-unprivileged:1.30
+          ports: 
+            - containerPort: 8080
+          resources:
+            limits:
+              cpu: 250m
+              memory: 128Mi
+            requests:
+              cpu: 100m
+              memory: 64Mi
+          livenessProbes:
+            httpGet:
+              path: /
+              port: 8080
+              scheme: HTTP
+            initialDelaySeconds: 10
+            periodSeconds: 15
+            timeoutSeconds: 2
+            failureThreshold: 3
+          readinessProbes:
+            httpGet:
+              path: /
+              port: 8080
+              scheme: HTTP
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
